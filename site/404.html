@@ -55,6 +55,18 @@
 @media (max-width: 768px) { .kml-divider[data-tone] + .sec { padding-top: 40px; } }
 @media (max-width: 560px) { .kml-divider[data-tone] { --edge: 20px; } }
 
+/* Світлі блоки: кремові фото без рамки, краї зливаються з фоном */
+[data-tone="light"] .art-frame:not(.art-dreams) { border: 0; border-radius: 0; }
+[data-tone="light"] .art-tree, [data-tone="light"] .art-cream { background: transparent; }
+[data-tone="light"] .art-tree img, [data-tone="light"] .final-photo img {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+[data-tone="light"] .art-tree img { --fade: 14%; filter: brightness(1.03); }
+[data-tone="light"] .final-photo img { --fade: 3%; }
+
 /* Фон hero: фото праворуч на всю висоту, решта — плоский колір лівого краю фото */
 :root { --hero-bg: #01091C; }
 .hero.has-bg { background-color: var(--hero-bg); }
@@ -159,8 +171,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .has-bg .price s { color: var(--text-2); }
 
 /* Рамки фото */
-figure img, .mosaic img { border: 1px solid var(--line); }
-.has-bg figure img { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+figure img, .has-bg figure img { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 
 /* Hero: одна колонка, висоту задає вміст */
 .hero { display: flex; flex-direction: column; justify-content: center; min-height: 640px; padding: 137px 0 56px; }
@@ -205,7 +216,6 @@ figure img, .mosaic img { border: 1px solid var(--line); }
 .split.photo-left { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); align-items: center; }
 .split > figure { margin: 0; }
 .split > figure img { width: 100%; filter: brightness(0.94); }
-.sticky-photo { position: sticky; top: 110px; }
 
 /* Цілі */
 .facts { color: var(--text); font-size: 14px; letter-spacing: 0.04em; margin-bottom: 56px; }
@@ -221,14 +231,28 @@ figure img, .mosaic img { border: 1px solid var(--line); }
 .goals.acc .goal { margin-top: 6px; padding: 18px 20px; }
 .goals.js .goal strong { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .goals.tabs .goal { min-height: 140px; }
-.disclaimer { font-size: 14px; line-height: 1.6; border-left: 1px solid var(--accent); padding-left: 14px; }
 
 /* Історія */
 .split.story { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); align-items: center; }
-.mosaic { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 520px; width: 100%; justify-self: end; padding-bottom: 24px; }
-.mosaic img { width: 100%; aspect-ratio: 4 / 5; filter: brightness(0.92); }
-.mosaic img:nth-child(even) { transform: translateY(24px); }
 .signature { font-family: var(--serif); font-style: italic; font-size: 30px; color: var(--text); margin-top: 28px; }
+
+/* Фото та ілюстрації замовниці: без перефарбування */
+figure.art { margin: 28px 0; }
+figure.art img, figure.art-frame img { width: 100%; border: 0; border-radius: 0; filter: none; }
+.art-frame { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.art-tree { background: #F0DFCD; }
+.art-cream { background: #F4E8DC; }
+.art figcaption { margin-top: 12px; font-family: var(--serif); font-style: italic; font-size: 22px; line-height: 1.45; color: var(--text); }
+/* Краї фото розчиняються у фон блоку; низ (сніг) світліший, тому м'якше */
+.art-dissolve img {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 70%, rgba(0,0,0,.45) 86%, transparent), linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 70%, rgba(0,0,0,.45) 86%, transparent), linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.story-photo { width: 100%; max-width: 460px; justify-self: end; }
+.split > .final-photo img { filter: none; border: 0; }
+.split > .story-photo img { filter: none; border: 0; }
 
 /* Списки */
 .ticks { list-style: none; padding: 0; margin: 0 0 32px; }
@@ -273,10 +297,9 @@ html:not(.is-expired) [data-expired] { display: none !important; }
 @media (max-width: 900px) {
   .split, .split.photo-left, .split.story { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .split > figure { max-width: 420px; width: 100%; }
+  .split > .story-photo { justify-self: start; }
   .split.photo-left > figure { order: 2; }
-  .sticky-photo { position: static; }
-  .mosaic { justify-self: start; }
-}
+    }
 @media (max-width: 768px) {
   .sec { padding: 80px 0; }
   .hero .kml-h1 { max-width: 5.6em; }
@@ -289,10 +312,10 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   .brand img { height: 44px; }
   .cta .kml-btn-main { display: block; }
   .timer-label { flex-basis: 100%; }
-  .sticky { display: flex; position: fixed; inset: auto 0 0; z-index: 998; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); transform: translateY(100%); visibility: hidden; transition: transform 0.3s ease, visibility 0s 0.3s; }
+  .sticky { display: flex; position: fixed; inset: auto 0 0; z-index: 998; align-items: center; gap: 12px; background: var(--surface); border-top: 1px solid var(--line); padding: 10px 16px calc(64px + env(safe-area-inset-bottom)); transform: translateY(100%); visibility: hidden; transition: transform 0.3s ease, visibility 0s 0.3s; }
   .sticky.is-shown { transform: none; visibility: visible; transition: transform 0.3s ease; }
-  .sticky b { font-family: var(--serif); font-size: 26px; white-space: nowrap; color: var(--accent); }
-  .sticky .kml-btn-main { padding: 11px 20px; }
+  .sticky b { flex: none; font-family: var(--serif); font-size: 22px; white-space: nowrap; color: var(--accent); }
+  .sticky .kml-btn-main { flex: 1 1 58%; padding: 11px 12px; }
 }
 @media (max-width: 560px) {
   .cards { grid-template-columns: 1fr; }

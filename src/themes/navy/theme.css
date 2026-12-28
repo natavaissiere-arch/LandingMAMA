@@ -43,6 +43,18 @@
 @media (max-width: 768px) { .kml-divider[data-tone] + .sec { padding-top: 40px; } }
 @media (max-width: 560px) { .kml-divider[data-tone] { --edge: 20px; } }
 
+/* Світлі блоки: кремові фото без рамки, краї зливаються з фоном */
+[data-tone="light"] .art-frame:not(.art-dreams) { border: 0; border-radius: 0; }
+[data-tone="light"] .art-tree, [data-tone="light"] .art-cream { background: transparent; }
+[data-tone="light"] .art-tree img, [data-tone="light"] .final-photo img {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+[data-tone="light"] .art-tree img { --fade: 14%; filter: brightness(1.03); }
+[data-tone="light"] .final-photo img { --fade: 3%; }
+
 /* Фон hero: фото праворуч на всю висоту, решта — плоский колір лівого краю фото */
 :root { --hero-bg: #01091C; }
 .hero.has-bg { background-color: var(--hero-bg); }

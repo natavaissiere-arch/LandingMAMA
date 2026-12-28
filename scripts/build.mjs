@@ -181,7 +181,12 @@ function pageTokens(theme, { isPreview }) {
   const isFinalLight = themeCss.includes('[data-tone="light"]') && config.tones[9] === 'light';
   const tones = Object.fromEntries(config.tones.map((tone, i) => [`TONE_${i + 1}`, tone]));
 
+  // Снігова шапка не лягає на кремове фото, що зливається зі світлим блоком
+  const hasLight = themeCss.includes('[data-tone="light"]');
+  const caps = Object.fromEntries(config.tones.map((tone, i) => [`CAP_${i + 1}`, hasLight && tone === 'light' ? '' : ' data-snow']));
+
   return {
+    ...caps,
     ...tones,
     FINAL_CLASS: isFinalLight ? '' : ' has-bg',
     FINAL_BG: isFinalLight ? '' : render(read('src/final-bg.html'), { ...sizes, BASE: base, THEME: theme }),
