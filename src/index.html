@@ -76,6 +76,7 @@
       <div class="cta" id="heroCta">
         <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-hero" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
         <p class="micro" data-offer>Усе вже в записі · Доступ назавжди</p>
+        <p class="consent-line" data-offer>Натискаючи кнопку, ви погоджуєтесь з <a href="{{LINK_OFERTA}}">Публічною офертою</a> та <a href="{{LINK_PRIVACY}}">Політикою конфіденційності</a>.</p>
       </div>
     </div>
   </div>
@@ -331,6 +332,7 @@
       <div class="cta">
         <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-final" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
         <p class="micro">Усе вже в записі · Доступ назавжди</p>
+        <p class="consent-line" data-offer>Натискаючи кнопку, ви погоджуєтесь з <a href="{{LINK_OFERTA}}">Публічною офертою</a> та <a href="{{LINK_PRIVACY}}">Політикою конфіденційності</a>.</p>
       </div>
     </div>
   </div>
@@ -367,22 +369,14 @@
 
 </main>
 
-<footer class="footer">
-  <div class="kml-container">
-    <div class="footer-row">
-      <p>© {{YEAR}} {{AUTHOR}}</p>
-      <p><a href="{{FALLBACK_URL}}" target="_blank" rel="noopener noreferrer" data-umami-event="telegram-click">Telegram</a></p>
-    </div>
-    <p>Марафон не замінює лікування та допомогу фахівця.</p>
-  </div>
-</footer>
+{{FOOTER}}
 
 <div class="sticky" id="sticky" data-offer>
   <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-sticky" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
   <b class="price-sale">{{PRICE_NEW}}</b>
 </div>
 
-<script>
+{{CONSENT}}<script>
 {{SCRIPT}}</script>
 <script>
 {{SNOW}}</script>

@@ -1,0 +1,70 @@
+{
+  "seller": {
+    "fullName": "Михайлова Наталія Олексіївна",
+    "status": "фізична особа-підприємець (ФОП)",
+    "rnokpp": "2783206382",
+    "showRnokpp": true,
+    "taxSystem": "спрощена система оподаткування, єдиний податок, 3 група, ставка 5%",
+    "taxSystemFrom": "04.10.2023",
+    "taxRegistrationDate": "05.10.2023",
+    "taxOffice": "ГУ ДПС у Житомирській області, Житомирська ДПІ",
+    "publicName": "Наталія Вессьєр",
+    "publicNameConfirmed": false,
+    "address": null,
+    "vatPayer": null,
+    "iban": null,
+    "bank": null
+  },
+  "contacts": {
+    "email": "natavaissiere@gmail.com",
+    "telegram": "@nataliiamykhailova",
+    "telegramUrl": "https://t.me/nataliiamykhailova",
+    "phone": null,
+    "hours": "з 10:00 до 18:00 за київським часом",
+    "hoursDays": null,
+    "responseTerm": "не встановлюється"
+  },
+  "product": {
+    "name": "Новорічний набір",
+    "isSingleProduct": true,
+    "contents": [
+      "Марафон «4 кроки до своєї мети» (14 уроків, у записі)",
+      "Практикум «Зціли свою родову енергію» (у записі)",
+      "PDF-практикум «Сила присвяти»",
+      "Медитація «Зустріч із душею» (подарунок)"
+    ],
+    "format": "цифровий контент, усі матеріали в записі та в електронному вигляді",
+    "delivery": "доступ до закритого Telegram-каналу (або чату) з матеріалами",
+    "deliveryTiming": "доступ відкривається одразу після оплати",
+    "ifNoAccess": "написати у Telegram @nataliiamykhailova",
+    "accessTerm": null,
+    "price": "999 грн",
+    "currency": "UAH",
+    "priceValidUntil": "2027-01-15T23:59:59 Europe/Kyiv"
+  },
+  "refund": {
+    "policy": "повернення коштів не передбачено",
+    "digitalContentConsentRequired": true
+  },
+  "payments": {
+    "provider": "WayForPay",
+    "payUrl": null,
+    "dataReceivedFromPayment": null
+  },
+  "analytics": {
+    "tool": "Umami",
+    "hosting": null,
+    "usesCookies": null
+  },
+  "privacy": {
+    "retention": null
+  },
+  "site": {
+    "domain": null,
+    "language": "uk",
+    "gdprSection": false,
+    "adultsOnly": null,
+    "effectiveDate": null,
+    "version": "1.0"
+  }
+}

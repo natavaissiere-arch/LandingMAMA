@@ -1,0 +1,12 @@
+<dialog class="consent" id="consent" aria-labelledby="consent-title">
+  <h2 class="kml-h3" id="consent-title">Перед оплатою</h2>
+  <label class="consent-check">
+    <input type="checkbox" id="consentBox" aria-describedby="consentError">
+    <span>Я ознайомився(-лась) і погоджуюсь з <a href="{{LINK_OFERTA}}" target="_blank" rel="noopener">Публічною офертою</a>, <a href="{{LINK_PRIVACY}}" target="_blank" rel="noopener">Політикою конфіденційності</a> та <a href="{{LINK_REFUND}}" target="_blank" rel="noopener">Умовами повернення</a>. Я розумію, що доступ до матеріалів набору надається одразу після оплати, і прошу розпочати надання цифрового контенту негайно. Я усвідомлюю, що після початку надання доступу втрачаю право відмовитися від договору.</span>
+  </label>
+  <p class="consent-error" id="consentError" aria-live="polite"></p>
+  <div class="consent-actions">
+    <button type="button" class="kml-btn-main" id="consentPay" data-umami-event="nabir-consent-pay">Перейти до оплати</button>
+    <button type="button" class="consent-cancel" id="consentCancel" data-umami-event="nabir-consent-cancel">Скасувати</button>
+  </div>
+</dialog>

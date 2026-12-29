@@ -4,3 +4,10 @@
 
   [build.environment]
     NODE_VERSION = "20"
+
+# WayForPay повертає покупця на returnUrl, часто методом POST; 303 перетворює його на GET
+[[redirects]]
+  from = "/pay-return"
+  to = "/oplata/"
+  status = 303
+  force = true

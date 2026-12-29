@@ -1,9 +1,11 @@
 // Збірка лендингу без залежностей (Node 18+): src/ + site.config.json -> site/
-//   node scripts/build.mjs [--theme=graphite|emerald|navy]   -> site/
-//   node scripts/build.mjs --all                        -> previews/<тема>/ (noindex, відкривається з диска)
+//   node scripts/build.mjs [--prod] [--theme=graphite|emerald|navy]  -> site/ (публікація: падає без юридичних даних)
+//   node scripts/build.mjs --all             -> previews/<тема>/ (чорнетка, noindex, відкривається з диска)
+//   node scripts/build.mjs --dev [--theme=…] -> previews/dev/   (чорнетка як на сервері, для перевірок)
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeHtml, legalErrors, LEGAL_PAGES, missingFields, renderMarkdown, softMissingFields } from './legal.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
@@ -33,10 +35,7 @@ function loadConfig() {
   for (const path of amounts) {
     if (!(Number.isFinite(get(path)) && get(path) > 0)) fail(`у конфігу поле "${path}" відсутнє або не є додатним числом`);
   }
-  if (typeof config.PAY_URL !== 'string') fail('у конфігу немає поля "PAY_URL" (може бути порожнім рядком)');
-  for (const url of [config.FALLBACK_URL, config.PAY_URL].filter(Boolean)) {
-    if (!url.startsWith('https://')) fail(`посилання має починатися з https://: ${url}`);
-  }
+  if (!config.FALLBACK_URL.startsWith('https://')) fail(`посилання має починатися з https://: ${config.FALLBACK_URL}`);
   if (!THEMES.includes(config.theme)) fail(`поле "theme" має бути одним із: ${THEMES.join(', ')}`);
   if (!SNOW_MODES.includes(config.snow)) fail(`поле "snow" має бути одним із: ${SNOW_MODES.join(', ')}`);
   const isTones = Array.isArray(config.tones) && config.tones.length === 11 && config.tones.every((tone) => tone === 'dark' || tone === 'light');
@@ -79,8 +78,6 @@ function siteUrl() {
   return raw.replace(/\/+$/, '');
 }
 
-const escapeHtml = (value) => String(value)
-  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const safeJson = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
 // Токени {{NAME}}; значення вже екрановані. Невідомий токен зупиняє збірку.
@@ -98,7 +95,21 @@ function umamiTag() {
   return `\n  <script defer src="https://cloud.umami.is/script.js" data-website-id="${id}"></script>`;
 }
 
+function loadLegal(site) {
+  let legal;
+  try {
+    legal = JSON.parse(read('legal.config.json'));
+  } catch (error) {
+    fail(`legal.config.json не читається: ${error.message}`);
+  }
+  const errors = legalErrors(legal, site);
+  if (errors.length) fail(errors.join('\n  '));
+  return legal;
+}
+
 const config = loadConfig();
+const legal = loadLegal(config);
+const payUrl = legal.payments.payUrl ?? '';
 const url = siteUrl();
 const deadline = withOffset(config.deadline);
 const isExpired = Date.now() > Date.parse(deadline);
@@ -155,8 +166,15 @@ function webpSize(path) {
   fail(`не вдалося визначити розмір: ${path}`);
 }
 
-function pageTokens(theme, { isPreview }) {
-  const base = isPreview ? './' : '/';
+// Внутрішні посилання: на сервері від кореня, у previews відносні (відкриваються з диска)
+function linker(isPreview, depth) {
+  const up = depth ? '../' : './';
+  return (path) => (isPreview ? `${up}${path.slice(1)}index.html` : path);
+}
+
+function pageTokens(theme, { isPreview, isDraft, depth = 0 }) {
+  const base = isPreview ? (depth ? '../' : './') : '/';
+  const link = linker(isPreview, depth);
   const themeCss = read(`src/themes/${theme}/theme.css`);
   const background = themeCss.match(/--bg:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? fail(`у темі ${theme} немає --bg`);
   const styles = read('src/styles.css').replaceAll('url(/assets/', `url(${base}assets/`);
@@ -185,7 +203,27 @@ function pageTokens(theme, { isPreview }) {
   const hasLight = themeCss.includes('[data-tone="light"]');
   const caps = Object.fromEntries(config.tones.map((tone, i) => [`CAP_${i + 1}`, hasLight && tone === 'light' ? '' : ' data-snow']));
 
+  const { seller, contacts } = legal;
+  const shared = {
+    LINK_OFERTA: link('/oferta/'),
+    LINK_PRIVACY: link('/konfidentsiynist/'),
+    LINK_REFUND: link('/povernennia/'),
+    LINK_CONTACTS: link('/kontakty/'),
+    SELLER_NAME: escapeHtml(seller.fullName),
+    SELLER_RNOKPP: seller.showRnokpp ? escapeHtml(` · РНОКПП ${seller.rnokpp}`) : '',
+    TELEGRAM: escapeHtml(contacts.telegram),
+    TELEGRAM_URL: escapeHtml(contacts.telegramUrl),
+    EMAIL: escapeHtml(contacts.email),
+    HOURS: escapeHtml(contacts.hours),
+    YEAR: String(new Date().getFullYear()),
+    AUTHOR: escapeHtml(author),
+  };
+
   return {
+    ...shared,
+    FOOTER: render(read('src/footer.html'), shared).trimEnd(),
+    // Без посилання на оплату вікно згоди не потрібне: кнопки ведуть у Telegram
+    CONSENT: payUrl ? render(read('src/consent.html'), shared) : '',
     ...caps,
     ...tones,
     FINAL_CLASS: isFinalLight ? '' : ' has-bg',
@@ -195,7 +233,7 @@ function pageTokens(theme, { isPreview }) {
     THEME_COLOR: heroColor ?? background,
     HERO_FILE: heroFile,
     BASE: base,
-    HOME: isPreview ? './index.html' : '/',
+    HOME: isPreview ? `${base}index.html` : '/',
     ROBOTS: isPreview ? 'noindex, nofollow' : 'index, follow',
     ROBOTS_404: isPreview ? 'noindex, nofollow' : 'noindex',
     CANONICAL: isPreview ? '' : `  <link rel="canonical" href="${escapeHtml(url)}/">\n`,
@@ -204,8 +242,6 @@ function pageTokens(theme, { isPreview }) {
     HTML_CLASS: isExpired ? ' class="is-expired"' : '',
     TITLE: escapeHtml(name),
     DESCRIPTION: escapeHtml(description),
-    AUTHOR: escapeHtml(author),
-    YEAR: String(new Date().getFullYear()),
     PRICE_OLD: escapeHtml(money(prices.old)),
     PRICE_NEW: escapeHtml(money(prices.new)),
     PRICE_MARATHON: escapeHtml(money(marathon)),
@@ -214,13 +250,13 @@ function pageTokens(theme, { isPreview }) {
     SUM_LINE: escapeHtml(`${[marathon, practicum, pdf].map(amount).join(' + ')} = ${money(prices.old)}`),
     DISCOUNT: String(Math.round((1 - prices.new / prices.old) * 100)),
     DEADLINE_DATE: escapeHtml(deadlineDate),
-    PAY_HREF: escapeHtml(config.PAY_URL || config.FALLBACK_URL),
+    PAY_HREF: escapeHtml(payUrl || config.FALLBACK_URL),
     FALLBACK_URL: escapeHtml(config.FALLBACK_URL),
-    CONFIG_JSON: safeJson({ payUrl: config.PAY_URL || config.FALLBACK_URL, fallbackUrl: config.FALLBACK_URL, deadline, snow: config.snow }),
-    UMAMI: isPreview ? '' : umamiTag(),
+    CONFIG_JSON: safeJson({ payUrl: payUrl || config.FALLBACK_URL, gate: Boolean(payUrl), fallbackUrl: config.FALLBACK_URL, deadline, snow: config.snow }),
+    UMAMI: isDraft ? '' : umamiTag(),
     JSON_LD: safeJson(buildJsonLd(theme)),
-    STYLES: themeCss + styles,
-    SCRIPT: read('src/main.js'),
+    STYLES: themeCss + styles + read('src/legal.css'),
+    SCRIPT: read('src/main.js') + (payUrl ? read('src/consent.js') : ''),
     SNOW: read('src/snow.js'),
   };
 }
@@ -230,8 +266,35 @@ function writePages(dir, theme, options) {
   mkdirSync(join(ROOT, dir, 'assets/img'), { recursive: true });
   write(`${dir}/index.html`, render(read('src/index.html'), tokens));
   write(`${dir}/404.html`, render(read('src/404.html'), tokens));
+  for (const page of LEGAL_PAGES) writeLegalPage(dir, theme, page, options);
   for (const file of ['favicon.ico', 'favicon.png', 'apple-touch-icon.png']) copy(`src/themes/${theme}/${file}`, `${dir}/${file}`);
   copy(`src/themes/${theme}/og-image.jpg`, `${dir}/assets/img/og-image-${theme}.jpg`);
+}
+
+function legalContent(page, tokens, { isDraft, link }) {
+  if (page.slug === 'oplata') return render(read('src/oplata.html'), tokens).trimEnd();
+  const { html, toc } = renderMarkdown(read(`legal/${page.slug}.uk.md`), legal, { isDraft, link });
+  if (!page.hasToc) return html.join('\n');
+  const [title, version, ...rest] = html;
+  return [title, version, `<nav class="legal-toc" aria-label="Зміст"><ul>${toc}</ul></nav>`, ...rest].join('\n');
+}
+
+function writeLegalPage(dir, theme, page, { isPreview, isDraft }) {
+  const tokens = pageTokens(theme, { isPreview, isDraft, depth: 1 });
+  const pageUrl = `${escapeHtml(url)}/${page.slug}/`;
+  const robots = isPreview || page.isHidden ? 'noindex, nofollow' : 'index, follow';
+  mkdirSync(join(ROOT, dir, page.slug), { recursive: true });
+  write(`${dir}/${page.slug}/index.html`, render(read('src/legal.html'), {
+    ...tokens,
+    PAGE_TITLE: escapeHtml(`${page.title} | ${author}`),
+    PAGE_DESCRIPTION: escapeHtml(page.description),
+    PAGE_ROBOTS: robots,
+    PAGE_URL: pageUrl,
+    PAGE_CANONICAL: isPreview ? '' : `  <link rel="canonical" href="${pageUrl}">\n`,
+    CONTENT: legalContent(page, tokens, { isDraft, link: linker(isPreview, 1) }),
+    // Вікно згоди потрібне лише там, де є кнопка оплати
+    CONSENT: page.slug === 'oplata' && payUrl ? `${tokens.CONSENT}<script>\n${read('src/consent.js')}</script>\n` : '',
+  }));
 }
 
 // Шрифти й картинки, потрібні саме цій темі
@@ -247,14 +310,26 @@ function copyAssets(dir, theme) {
 }
 
 const args = process.argv.slice(2);
-const unknown = args.find((arg) => arg !== '--all' && !arg.startsWith('--theme='));
+const unknown = args.find((arg) => !['--all', '--dev', '--prod'].includes(arg) && !arg.startsWith('--theme='));
 if (unknown) fail(`невідомий ключ ${unknown}`);
-if (args.includes('--all')) {
+const isDev = args.includes('--dev');
+const isAll = args.includes('--all');
+if (args.includes('--prod') && (isDev || isAll)) fail('--prod не поєднується з --dev чи --all');
+
+const missing = missingFields(legal);
+function warnDraft() {
+  if (missing.length) console.warn(`Увага, чорнетка: не заповнено в legal.config.json (потрібно для публікації):\n  ${missing.join('\n  ')}`);
+  const soft = softMissingFields(legal);
+  if (soft.length) console.warn(`Увага: також не вирішено: ${soft.join(', ')}`);
+  if (!payUrl) console.warn('Увага: payments.payUrl порожній, кнопки ведуть на FALLBACK_URL, вікно згоди не відкривається');
+}
+if (isAll) {
   for (const theme of THEMES) {
     copyAssets(`previews/${theme}`, theme);
-    writePages(`previews/${theme}`, theme, { isPreview: true });
+    writePages(`previews/${theme}`, theme, { isPreview: true, isDraft: true });
     console.log(`Готово: previews/${theme}/index.html`);
   }
+  warnDraft();
   process.exit(0);
 }
 const theme = args.find((arg) => arg.startsWith('--theme='))?.slice('--theme='.length) ?? config.theme;
@@ -265,14 +340,21 @@ const offerLine = isExpired
   ? `Пропозиція завершилась ${deadlineDate}.`
   : `Ціна набору: ${money(prices.new)} замість ${money(prices.old)}, до ${deadlineDate} включно (за Києвом).`;
 
-writePages('site', theme, { isPreview: false });
-write('site/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${url}/sitemap.xml\n`);
-write('site/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+if (!isDev && missing.length) {
+  fail(`для публікації заповніть у legal.config.json:\n  ${missing.join('\n  ')}\n  (чорнетка: --dev або --all)`);
+}
+const out = isDev ? 'previews/dev' : 'site';
+if (isDev) copyAssets(out, theme);
+if (!isDev && new URL(url).hostname !== legal.site.domain) console.warn(`Увага: SITE_URL (${url}) не збігається з site.domain (${legal.site.domain})`);
+writePages(out, theme, { isPreview: false, isDraft: isDev });
+write(`${out}/robots.txt`, `User-agent: *\nAllow: /\n\nSitemap: ${url}/sitemap.xml\n`);
+write(`${out}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${escapeHtml(home)}</loc><lastmod>${today}</lastmod></url>
+${['', ...LEGAL_PAGES.filter((page) => !page.isHidden).map((page) => `${page.slug}/`)]
+  .map((path) => `  <url><loc>${escapeHtml(home + path)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-write('site/llms.txt', `# ${name}
+write(`${out}/llms.txt`, `# ${name}
 
 > Набір записаних матеріалів від авторки: ${author}. Мова: українська.
 
@@ -294,4 +376,4 @@ ${offerLine}
 `);
 
 console.log(`Готово (${theme}): ${url} · ${money(prices.new)} · до ${deadline}${isExpired ? ' · ЗАВЕРШЕНО' : ''}`);
-if (!config.PAY_URL) console.warn('Увага: PAY_URL порожній, кнопки ведуть на FALLBACK_URL');
+if (isDev) warnDraft();

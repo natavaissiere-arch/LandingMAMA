@@ -10,6 +10,5 @@
     "products": { "marathon": 2000, "practicum": 1500, "pdf": 400 }
   },
   "deadline": { "local": "2027-01-15T23:59:59", "timeZone": "Europe/Kyiv" },
-  "PAY_URL": "",
   "FALLBACK_URL": "https://t.me/natavaissier"
 }

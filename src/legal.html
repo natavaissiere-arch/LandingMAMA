@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{PAGE_TITLE}}</title>
+  <meta name="description" content="{{PAGE_DESCRIPTION}}">
+  <meta name="robots" content="{{PAGE_ROBOTS}}">
+  <meta name="theme-color" content="{{THEME_COLOR}}">
+{{PAGE_CANONICAL}}  <meta property="og:type" content="website">
+  <meta property="og:locale" content="uk_UA">
+  <meta property="og:site_name" content="{{AUTHOR}}">
+  <meta property="og:title" content="{{PAGE_TITLE}}">
+  <meta property="og:description" content="{{PAGE_DESCRIPTION}}">
+  <meta property="og:url" content="{{PAGE_URL}}">
+  <meta property="og:image" content="{{SITE_URL}}/assets/img/og-image-{{THEME}}.jpg">
+  <link rel="icon" href="{{BASE}}favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" href="{{BASE}}favicon.png">
+  <link rel="apple-touch-icon" href="{{BASE}}apple-touch-icon.png">
+  <script>var CONFIG = {{CONFIG_JSON}};</script>{{UMAMI}}
+<style>
+{{STYLES}}</style>
+</head>
+<body>
+<header class="header">
+  <div class="kml-container">
+    <a class="brand" href="{{HOME}}" data-umami-event="nabir-home-logo">
+      <img src="{{BASE}}assets/img/logo.webp" width="146" height="112" alt="Логотип">
+      <span><span class="brand-role">Кармолог · Регресолог</span><span class="brand-name">{{AUTHOR}}</span></span>
+    </a>
+  </div>
+</header>
+<main class="legal kml-container">
+  <div class="legal-body">
+{{CONTENT}}
+  </div>
+</main>
+{{FOOTER}}
+{{CONSENT}}</body>
+</html>
