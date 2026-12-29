@@ -48,7 +48,7 @@
   },
   "payments": {
     "provider": "WayForPay",
-    "payUrl": null,
+    "payUrl": "https://secure.wayforpay.com/button/be7a8cfb91c5a",
     "dataReceivedFromPayment": null
   },
   "analytics": {

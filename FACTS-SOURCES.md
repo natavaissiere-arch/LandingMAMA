@@ -19,7 +19,8 @@
 | product.accessTerm | null | даних немає |
 | refund.policy, digitalContentConsentRequired | повернення не передбачено; потрібна згода | Промпт 6, р. 1 |
 | payments.provider | WayForPay | Промпт 6, р. 1 |
-| payments.payUrl, dataReceivedFromPayment | null | даних немає |
+| payments.payUrl | https://secure.wayforpay.com/button/be7a8cfb91c5a | надано в чаті 29.12.2026; на сторінці оплати: «Новорічний набір», 999 грн, ФОП Михайлова Наталія Олексіївна |
+| payments.dataReceivedFromPayment | null | даних немає |
 | analytics.tool | Umami | Промпт 6, р. 1; `scripts/build.mjs` |
 | analytics.hosting, usesCookies | null | даних немає |
 | privacy.retention, site.adultsOnly | null | даних немає (поля для пунктів із р. 2.3) |
