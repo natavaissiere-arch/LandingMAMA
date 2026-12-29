@@ -7,29 +7,32 @@
   <meta name="description" content="{{DESCRIPTION}}">
   <meta name="robots" content="{{ROBOTS}}">
   <meta name="theme-color" content="{{THEME_COLOR}}">
-{{CANONICAL}}  <meta property="og:type" content="website">
+  <link rel="canonical" href="{{SITE_URL}}/">
+  <meta property="og:type" content="website">
   <meta property="og:locale" content="uk_UA">
   <meta property="og:site_name" content="{{AUTHOR}}">
   <meta property="og:title" content="{{TITLE}}">
   <meta property="og:description" content="{{DESCRIPTION}}">
   <meta property="og:url" content="{{SITE_URL}}/">
-  <meta property="og:image" content="{{SITE_URL}}/assets/img/og-image-{{THEME}}.jpg">
+  <meta property="og:image" content="{{SITE_URL}}/assets/img/og-image-navy.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="{{AUTHOR}}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{TITLE}}">
   <meta name="twitter:description" content="{{DESCRIPTION}}">
-  <meta name="twitter:image" content="{{SITE_URL}}/assets/img/og-image-{{THEME}}.jpg">
-  <link rel="icon" href="{{BASE}}favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/png" href="{{BASE}}favicon.png">
-  <link rel="apple-touch-icon" href="{{BASE}}apple-touch-icon.png">
-{{FONT_PRELOAD}}  <link rel="preload" as="image" fetchpriority="high" href="{{BASE}}assets/img/{{THEME}}-{{HERO_FILE}}-m.webp" media="(max-width: 768px)">
-  <link rel="preload" as="image" fetchpriority="high" href="{{BASE}}assets/img/{{THEME}}-{{HERO_FILE}}-d.webp" media="(min-width: 769px)">
+  <meta name="twitter:image" content="{{SITE_URL}}/assets/img/og-image-navy.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/inter-normal-300-cyrillic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/cormorant-normal-400-cyrillic.woff2">
+  <link rel="preload" as="image" fetchpriority="high" href="/assets/img/navy-hero-bg-m.webp" media="(max-width: 768px)">
+  <link rel="preload" as="image" fetchpriority="high" href="/assets/img/navy-hero-bg-d.webp" media="(min-width: 769px)">
   <script>
     var CONFIG = {{CONFIG_JSON}};
     if (Date.now() > Date.parse(CONFIG.deadline)) document.documentElement.classList.add('is-expired');
-  </script>{{UMAMI}}
+  </script>
   <script type="application/ld+json">{{JSON_LD}}</script>
 <style>
 {{STYLES}}</style>
@@ -38,13 +41,13 @@
 
 <header class="header">
   <div class="kml-container">
-    <a class="brand" href="{{HOME}}" data-umami-event="nabir-home-logo">
-      <img src="{{BASE}}assets/img/logo.webp" width="146" height="112" alt="Логотип">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo.webp" width="146" height="112" alt="Логотип">
       <span><span class="brand-role">Кармолог · Регресолог</span><span class="brand-name">{{AUTHOR}}</span></span>
     </a>
     <div class="header-actions">
       <button type="button" class="snow-toggle" id="snowToggle" aria-pressed="true" aria-label="Сніг" title="Сніг" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.5 10.5l3.3-1L6 6M18 18l-.8-3.5 3.3-1M3.5 13.5l3.3 1L6 18M18 6l-.8 3.5 3.3 1"/></svg></button>
-      <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-header" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+      <a class="kml-btn-main" data-cta href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
     </div>
   </div>
 </header>
@@ -53,8 +56,8 @@
 
 <section data-tone="{{TONE_1}}" class="hero has-bg" aria-labelledby="hero-title">
   <picture class="bg">
-    <source media="(max-width: 768px)" srcset="{{BASE}}assets/img/{{THEME}}-{{HERO_FILE}}-m.webp" width="{{HERO_MW}}" height="{{HERO_MH}}">
-    <img src="{{BASE}}assets/img/{{THEME}}-{{HERO_FILE}}-d.webp" width="{{HERO_DW}}" height="{{HERO_DH}}" fetchpriority="high" alt="" role="presentation">
+    <source media="(max-width: 768px)" srcset="/assets/img/navy-hero-bg-m.webp" width="{{HERO_MW}}" height="{{HERO_MH}}">
+    <img src="/assets/img/navy-hero-bg-d.webp" width="{{HERO_DW}}" height="{{HERO_DH}}" fetchpriority="high" alt="" role="presentation">
   </picture>
   <div class="kml-container">
     <div class="hero-col">
@@ -74,9 +77,9 @@
       <div class="timer" data-timer data-offer></div>
       <p class="discount" data-expired>Пропозиція завершилась</p>
       <div class="cta" id="heroCta">
-        <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-hero" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+        <a class="kml-btn-main" data-cta href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
         <p class="micro" data-offer>Усе вже в записі · Доступ назавжди</p>
-        <p class="consent-line" data-offer>Натискаючи кнопку, ви погоджуєтесь з <a href="{{LINK_OFERTA}}">Публічною офертою</a> та <a href="{{LINK_PRIVACY}}">Політикою конфіденційності</a>.</p>
+        <p class="consent-line" data-offer>Натискаючи кнопку, ви погоджуєтесь з <a href="/oferta/">Публічною офертою</a> та <a href="/konfidentsiynist/">Політикою конфіденційності</a>.</p>
       </div>
     </div>
   </div>
@@ -121,7 +124,7 @@
       <p class="sum">{{SUM_LINE}}<br>Медитація в подарунок<br>Увесь набір: <strong class="price-sale">{{PRICE_NEW}}</strong></p>
     </div>
     <div class="cta">
-      <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-set" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+      <a class="kml-btn-main" data-cta href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
       <p class="micro">Усе вже в записі · Доступ назавжди</p>
     </div>
   </div>
@@ -151,12 +154,12 @@
         <p class="goal" data-slug="freedom"><strong>Свободи від залежностей.</strong> Отримаєте практику, на яку можна спиратися на шляху до змін.</p>
       </div>
       <figure class="art art-frame art-dreams" data-snow>
-        <img src="{{BASE}}assets/img/mrii-kolazh-1424.webp" srcset="{{BASE}}assets/img/mrii-kolazh-750.webp 750w, {{BASE}}assets/img/mrii-kolazh-1424.webp 1424w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 760px) calc(100vw - 48px), 712px" width="1424" height="1068" loading="lazy" decoding="async" alt="Жінка з чашкою і чотири мрії навколо неї">
+        <img src="/assets/img/mrii-kolazh-1424.webp" srcset="/assets/img/mrii-kolazh-750.webp 750w, /assets/img/mrii-kolazh-1424.webp 1424w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 760px) calc(100vw - 48px), 712px" width="1424" height="1068" loading="lazy" decoding="async" alt="Жінка з чашкою і чотири мрії навколо неї">
       </figure>
       <p>У марафоні 14 уроків, усі в записі. Оберіть одну мету, відкрийте свій урок і почніть діяти вже сьогодні.</p>
     </div>
     <div class="cta">
-      <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-marathon" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+      <a class="kml-btn-main" data-cta href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
     </div>
   </div>
 </section>
@@ -175,7 +178,7 @@
       <p class="signature">{{AUTHOR}}</p>
     </div>
     <figure class="art-frame art-cream story-photo fade-in"{{CAP_4}}>
-      <img src="{{BASE}}assets/img/natalia-eiffel-960.webp" srcset="{{BASE}}assets/img/natalia-eiffel-640.webp 640w, {{BASE}}assets/img/natalia-eiffel-960.webp 960w" sizes="(max-width: 560px) calc(100vw - 40px), 460px" width="960" height="1518" loading="lazy" decoding="async" alt="{{AUTHOR}} біля Ейфелевої вежі">
+      <img src="/assets/img/natalia-eiffel-960.webp" srcset="/assets/img/natalia-eiffel-640.webp 640w, /assets/img/natalia-eiffel-960.webp 960w" sizes="(max-width: 560px) calc(100vw - 40px), 460px" width="960" height="1518" loading="lazy" decoding="async" alt="{{AUTHOR}} біля Ейфелевої вежі">
     </figure>
   </div>
 </section>
@@ -204,7 +207,7 @@
         <li>більше свободи для вас і ваших дітей</li>
       </ul>
       <div class="cta">
-        <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-practicum" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+        <a class="kml-btn-main" data-cta href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
         <p class="micro">Усе вже в записі · Доступ назавжди</p>
       </div>
     </div>
@@ -220,7 +223,7 @@
       <h2 class="kml-h2" id="sep-title">Енергетична сепарація: свобода для двох</h2>
       <p class="lead">Дитина вже виросла. А ви досі тримаєте її життя у своїх руках?</p>
       <figure class="art art-dissolve">
-        <img src="{{BASE}}assets/img/dvi-zhinky-snih-1280.webp" srcset="{{BASE}}assets/img/dvi-zhinky-snih-720.webp 720w, {{BASE}}assets/img/dvi-zhinky-snih-1280.webp 1280w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 760px) calc(100vw - 48px), 712px" width="1280" height="960" loading="lazy" decoding="async" alt="Дві жінки на засніженому роздоріжжі передають одна одній світло">
+        <img src="/assets/img/dvi-zhinky-snih-1280.webp" srcset="/assets/img/dvi-zhinky-snih-720.webp 720w, /assets/img/dvi-zhinky-snih-1280.webp 1280w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 760px) calc(100vw - 48px), 712px" width="1280" height="960" loading="lazy" decoding="async" alt="Дві жінки на засніженому роздоріжжі передають одна одній світло">
       </figure>
       <p>Ви контролюєте, бо любите й хвилюєтеся. А вона ніби нічого не хоче й ні на що не наважується. Втомлюєтеся ви обидві.</p>
       <p>Без енергетичної сепарації ні мама, ні дитина не стають по-справжньому вільними.</p>
@@ -245,7 +248,7 @@
     <p>А ще всередині: знання від багатьох учителів і приклади з мого життя. Практикум у записі, тож можна зупинитися, подумати й повернутися до важливого ще раз.</p>
     <p class="promise">Я не обіцяю чарівної пігулки. Але обіцяю: ваш погляд на ситуацію кардинально зміниться.</p>
     <div class="cta">
-      <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-live" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+      <a class="kml-btn-main" data-cta href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
       <p class="micro">Усе вже в записі · Доступ назавжди</p>
     </div>
   </div>
@@ -261,7 +264,7 @@
       <p class="lead">Ви робите багато доброго. А чи знаєте, куди йде ця енергія?</p>
       <figure class="art">
         <div class="art-frame art-tree"{{CAP_8}}>
-          <img src="{{BASE}}assets/img/prysviata-derevo-1280.webp" srcset="{{BASE}}assets/img/prysviata-derevo-720.webp 720w, {{BASE}}assets/img/prysviata-derevo-1280.webp 1280w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 760px) calc(100vw - 48px), 712px" width="1280" height="960" loading="lazy" decoding="async" alt="Долоні з паростком, від якого світло тягнеться до золотого дерева">
+          <img src="/assets/img/prysviata-derevo-1280.webp" srcset="/assets/img/prysviata-derevo-720.webp 720w, /assets/img/prysviata-derevo-1280.webp 1280w" sizes="(max-width: 560px) calc(100vw - 40px), (max-width: 760px) calc(100vw - 48px), 712px" width="1280" height="960" loading="lazy" decoding="async" alt="Долоні з паростком, від якого світло тягнеться до золотого дерева">
         </div>
         <figcaption>Присвята: прискорювач ваших добрих справ. Ви самі обираєте, куди полетить їхня енергія.</figcaption>
       </figure>
@@ -305,17 +308,17 @@
       <p>У наборі ця медитація йде подарунком.</p>
     </div>
     <figure class="fade-in">
-      <img data-snow src="{{BASE}}assets/img/dusha-720.webp" srcset="{{BASE}}assets/img/dusha-420.webp 420w, {{BASE}}assets/img/dusha-720.webp 720w" sizes="(max-width: 560px) 90vw, 420px" width="720" height="900" loading="lazy" decoding="async" alt="Чорно-білий портрет Наталії із заплющеними очима">
+      <img data-snow src="/assets/img/dusha-720.webp" srcset="/assets/img/dusha-420.webp 420w, /assets/img/dusha-720.webp 720w" sizes="(max-width: 560px) 90vw, 420px" width="720" height="900" loading="lazy" decoding="async" alt="Чорно-білий портрет Наталії із заплющеними очима">
     </figure>
   </div>
 </section>
 
 <div class="kml-divider" data-tone="{{TONE_10}}" aria-hidden="true"><span class="orn"><svg viewBox="0 0 24 24"><path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/></svg></span></div>
 
-<section data-tone="{{TONE_10}}" class="sec{{FINAL_CLASS}}" id="final" aria-labelledby="final-title">
-{{FINAL_BG}}  <div class="kml-container split photo-left">
+<section data-tone="{{TONE_10}}" class="sec" id="final" aria-labelledby="final-title">
+  <div class="kml-container split photo-left">
     <figure class="art-frame art-cream final-photo fade-in"{{CAP_10}}>
-      <img src="{{BASE}}assets/img/natalia-portret-900.webp" srcset="{{BASE}}assets/img/natalia-portret-640.webp 640w, {{BASE}}assets/img/natalia-portret-900.webp 900w" sizes="(max-width: 560px) calc(100vw - 40px), 420px" width="900" height="1155" loading="lazy" decoding="async" alt="Портрет: {{AUTHOR}} усміхається">
+      <img src="/assets/img/natalia-portret-900.webp" srcset="/assets/img/natalia-portret-640.webp 640w, /assets/img/natalia-portret-900.webp 900w" sizes="(max-width: 560px) calc(100vw - 40px), 420px" width="900" height="1155" loading="lazy" decoding="async" alt="Портрет: {{AUTHOR}} усміхається">
     </figure>
     <div class="fade-in">
       <p class="kml-eyebrow">Новорічний набір</p>
@@ -330,9 +333,9 @@
       </div>
       <p class="discount" data-expired>Пропозиція завершилась</p>
       <div class="cta">
-        <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-final" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+        <a class="kml-btn-main" data-cta href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
         <p class="micro">Усе вже в записі · Доступ назавжди</p>
-        <p class="consent-line" data-offer>Натискаючи кнопку, ви погоджуєтесь з <a href="{{LINK_OFERTA}}">Публічною офертою</a> та <a href="{{LINK_PRIVACY}}">Політикою конфіденційності</a>.</p>
+        <p class="consent-line" data-offer>Натискаючи кнопку, ви погоджуєтесь з <a href="/oferta/">Публічною офертою</a> та <a href="/konfidentsiynist/">Політикою конфіденційності</a>.</p>
       </div>
     </div>
   </div>
@@ -345,23 +348,23 @@
     <p class="kml-eyebrow">Перед покупкою</p>
     <h2 class="kml-h2" id="faq-title">Питання й відповіді</h2>
     <details data-snow>
-      <summary data-umami-event="nabir-faq-separately">Чи можна купити продукти окремо?</summary>
+      <summary>Чи можна купити продукти окремо?</summary>
       <p>Ні, лише набором.</p>
     </details>
     <details data-snow>
-      <summary data-umami-event="nabir-faq-recorded">Це в записі чи треба чекати старту?</summary>
+      <summary>Це в записі чи треба чекати старту?</summary>
       <p>Усе вже в записі, доступ назавжди. Не треба чекати старту чи підлаштовуватися під розклад.</p>
     </details>
     <details data-snow>
-      <summary data-umami-event="nabir-faq-time">У мене мало часу.</summary>
+      <summary>У мене мало часу.</summary>
       <p>Вмикайте, коли зручно вам. Практикум можна зупинити й повернутися до важливого ще раз. Присвяти не потребують окремого часу у вашому дні.</p>
     </details>
     <details data-snow>
-      <summary data-umami-event="nabir-faq-start">З чого почати?</summary>
+      <summary>З чого почати?</summary>
       <p>З того, що зараз болить або кличе найбільше, а до решти повернутися згодом.</p>
     </details>
     <details data-snow>
-      <summary data-umami-event="nabir-faq-treatment">Це замінює лікування?</summary>
+      <summary>Це замінює лікування?</summary>
       <p>Ні, не замінює лікування та допомогу фахівця.</p>
     </details>
   </div>
@@ -372,7 +375,7 @@
 {{FOOTER}}
 
 <div class="sticky" id="sticky" data-offer>
-  <a class="kml-btn-main" data-cta data-umami-event="nabir-cta-sticky" href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
+  <a class="kml-btn-main" data-cta href="{{PAY_HREF}}" rel="noopener noreferrer">Забрати весь набір</a>
   <b class="price-sale">{{PRICE_NEW}}</b>
 </div>
 

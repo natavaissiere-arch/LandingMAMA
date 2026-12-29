@@ -4,7 +4,7 @@
 // Без цих полів публікація неможлива
 const REQUIRED = [
   'seller.address', 'contacts.hoursDays', 'site.domain', 'site.effectiveDate', 'payments.payUrl',
-  'payments.dataReceivedFromPayment', 'analytics.hosting', 'analytics.usesCookies', 'product.accessTerm',
+  'payments.dataReceivedFromPayment', 'product.accessTerm',
 ];
 // Використовуються в тексті, але не блокують публікацію: у чорнетці видимі, у готовій збірці опускаються
 const SOFT = ['privacy.retention', 'site.adultsOnly'];
@@ -35,13 +35,12 @@ export function softMissingFields(legal) {
 export function legalErrors(legal, site) {
   const errors = [];
   const get = (path) => getPath(legal, path);
-  const need = ['seller.fullName', 'seller.status', 'seller.rnokpp', 'contacts.email', 'contacts.telegram', 'contacts.telegramUrl', 'contacts.hours', 'product.name', 'product.price', 'site.version'];
+  const need = ['seller.fullName', 'seller.status', 'seller.rnokpp', 'contacts.email', 'contacts.hours', 'product.name', 'product.price', 'site.version'];
   for (const path of need) if (typeof get(path) !== 'string' || !get(path).trim()) errors.push(`у legal.config.json немає поля "${path}"`);
   const payUrl = get('payments.payUrl');
   if (!isEmpty(payUrl) && !/^https:\/\/[^\s"<>]+$/.test(payUrl)) errors.push('payments.payUrl має починатися з https://');
   const date = get('site.effectiveDate');
   if (!isEmpty(date) && !(/^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date)))) errors.push('site.effectiveDate має бути у форматі РРРР-ММ-ДД');
-  if (!isEmpty(get('analytics.usesCookies')) && typeof get('analytics.usesCookies') !== 'boolean') errors.push('analytics.usesCookies має бути true або false');
   if (get('site.gdprSection') !== false) errors.push('site.gdprSection: тексту розділу GDPR немає, залиште false');
   if (site.currency.code !== get('product.currency') || get('product.price') !== `${site.prices.new} ${site.currency.label}`) {
     errors.push('product.price / product.currency не збігаються з ціною в site.config.json');
@@ -57,9 +56,8 @@ const longDate = (iso) => new Intl.DateTimeFormat('uk-UA', { day: 'numeric', mon
 
 // Значення для токенів {{a.b}}: конфіг плюс похідні тексти
 function values(legal) {
-  const { seller, product, analytics, site } = legal;
+  const { seller, product, site } = legal;
   const [day, time] = product.priceValidUntil.split(' ')[0].split('T');
-  const cookies = analytics.usesCookies;
   const vat = seller.vatPayer;
   return {
     ...legal,
@@ -69,10 +67,6 @@ function values(legal) {
       vatText: typeof vat === 'boolean' ? `Продавець ${vat ? '' : 'не '}є платником ПДВ.` : null,
     },
     product: { ...product, priceUntil: `${longDate(day)} ${time} за київським часом` },
-    analytics: {
-      ...analytics,
-      cookiesText: isEmpty(cookies) ? null : `Інструмент аналітики ${cookies ? '' : 'не '}використовує cookies.`,
-    },
     site: {
       ...site,
       effectiveDate: isEmpty(site.effectiveDate) ? null : longDate(site.effectiveDate),
@@ -82,14 +76,14 @@ function values(legal) {
 }
 
 // Похідний ключ -> поле конфіга, яке треба заповнити
-const SOURCE = { 'analytics.cookiesText': 'analytics.usesCookies', 'site.childrenText': 'site.adultsOnly' };
+const SOURCE = { 'site.childrenText': 'site.adultsOnly' };
 
 export const todo = (path) => `<mark class="todo">⟦УТОЧНИТИ: ${path}⟧</mark>`;
 
 // Підмножина Markdown: # і ##, списки "- ", **жирний**, [посилання](адреса), {{a.b}}.
 // "{{?a.b}}" на початку рядка: рядок потрапляє на сторінку, лише якщо значення є.
 // "#." нумерується автоматично, щоб пропущений розділ не лишав дірки.
-export function renderMarkdown(source, legal, { isDraft, link }) {
+export function renderMarkdown(source, legal, { isDraft }) {
   const data = values(legal);
   const isShown = (path) => {
     const value = getPath(data, path);
@@ -104,7 +98,7 @@ export function renderMarkdown(source, legal, { isDraft, link }) {
   });
   const inline = (text) => fill(escapeHtml(text)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (match, label, href) => `<a href="${href.startsWith('/') ? link(href) : href}">${label}</a>`));
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (match, label, href) => `<a href="${href}">${label}</a>`));
 
   const out = [];
   const toc = [];

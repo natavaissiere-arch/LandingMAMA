@@ -1,5 +1,4 @@
 {
-  "theme": "navy",
   "tones": ["dark", "dark", "light", "light", "dark", "dark", "dark", "light", "dark", "light", "light"],
   "snow": "interactive",
   "author": "Наталія Вессьєр",
@@ -10,5 +9,5 @@
     "products": { "marathon": 2000, "practicum": 1500, "pdf": 400 }
   },
   "deadline": { "local": "2027-01-15T23:59:59", "timeZone": "Europe/Kyiv" },
-  "FALLBACK_URL": "https://t.me/natavaissier"
+  "telegram": "@nataliiamykhailova"
 }

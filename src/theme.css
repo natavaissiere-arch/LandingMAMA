@@ -1,0 +1,83 @@
+:root {
+  color-scheme: dark;
+  --bg: #01091C;
+  --surface: #101B2E;
+  --surface-2: #16243A;
+  --line: #243249;
+  --text: #ECE8DF;
+  --text-2: #B4BCC9;
+  --muted: #8793A8;
+  --accent: #C9B28A;
+  --accent-hover: #D9C6A3;
+  --on-accent: #0A1220;
+  --snow: #F1F3F7;
+}
+
+/* Світлі блоки */
+:root {
+  --price-sale-on-light: #A82E28;
+  --snow-on-light: #9FB0C8;
+  --cap-on-light: #FFFFFF;
+  --cap-line: #D8C2AE;
+}
+[data-tone="light"] {
+  color-scheme: light;
+  --bg: #F4E7DC;
+  --surface: #FBF3EC;
+  --surface-2: #EBD9CA;
+  --line: #D8C2AE;
+  --text: #0F1A2B;
+  --text-2: #3F4A5E;
+  --muted: #5E6678;
+  --accent: #7A5C30;
+  --price-sale: var(--price-sale-on-light);
+}
+[data-tone] { background-color: var(--bg); color: var(--text-2); }
+[data-tone="light"] .kml-btn-main { background: #0A1220; border-color: #0A1220; color: #F4E7DC; }
+[data-tone="light"] .kml-btn-main:hover { background: #1B2A44; border-color: #1B2A44; }
+/* Роздільник стає смугою в тоні наступної секції: без щілин на стику */
+.kml-divider[data-tone] { max-width: none; height: 48px; margin: 0; }
+.kml-divider[data-tone]::before { top: 24px; bottom: auto; height: 1px; left: calc(var(--edge) + 40px); right: var(--edge); background: var(--line); }
+.kml-divider[data-tone] .orn { left: var(--edge); top: 12px; }
+.kml-divider[data-tone] + .sec { padding-top: 64px; }
+@media (max-width: 768px) { .kml-divider[data-tone] + .sec { padding-top: 40px; } }
+@media (max-width: 560px) { .kml-divider[data-tone] { --edge: 20px; } }
+
+/* Світлі блоки: кремові фото без рамки, краї зливаються з фоном */
+[data-tone="light"] .art-frame:not(.art-dreams) { border: 0; border-radius: 0; }
+[data-tone="light"] .art-tree, [data-tone="light"] .art-cream { background: transparent; }
+[data-tone="light"] .art-tree img, [data-tone="light"] .final-photo img {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent), linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+[data-tone="light"] .art-tree img { --fade: 14%; filter: brightness(1.03); }
+[data-tone="light"] .final-photo img { --fade: 3%; }
+
+/* Фон hero: фото праворуч на всю висоту, решта — плоский колір лівого краю фото */
+:root { --hero-bg: #01091C; }
+.hero.has-bg { background-color: var(--hero-bg); }
+.hero.has-bg::after { display: none; }
+.hero.has-bg > .bg img { left: auto; width: auto; height: 100%; aspect-ratio: 3 / 4; object-position: right; -webkit-mask-image: linear-gradient(to right, transparent, #000 80px); mask-image: linear-gradient(to right, transparent, #000 80px); }
+@media (max-width: 1100px) {
+  /* під кнопкою лишається місце на все фото, щоб ялинка не заходила під текст */
+  .hero.has-bg { padding-bottom: calc(min(133.33vw, 693px) - 24px); }
+  .hero.has-bg > .bg img { top: auto; bottom: 0; right: 0; width: 100%; max-width: 520px; height: auto; object-position: right bottom; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 80px); mask-image: linear-gradient(to bottom, transparent, #000 80px); }
+}
+
+/* Hero navy вміщується в перший екран: менші розміри, без списку продуктів і без min-height */
+html .hero { min-height: 0; padding: 93px 0 32px; }
+html .hero .hero-col { gap: 18px; }
+html .hero .kml-h1 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.1; max-width: 7.6em; }
+html .hero .hero-sub { font-size: clamp(1.05rem, 1rem + 0.2vw, 1.15rem); line-height: 1.5; }
+html .hero .includes { display: none; }
+html .hero .price-box { padding: 12px 20px; margin-top: 6px; } /* 24px над плашкою для сугроба */
+@media (max-width: 768px) {
+  html .hero { padding-top: 77px; }
+  html .hero .hero-col { gap: 16px; }
+  html .hero .price-box { padding: 10px 16px; }
+  html .hero .price s { font-size: 20px; }
+  html .hero .price strong { font-size: 34px; }
+  html .hero .discount { font-size: 15px; }
+}

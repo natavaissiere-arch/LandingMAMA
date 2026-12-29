@@ -32,7 +32,6 @@
 .legal-toc { margin: 32px 0; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .legal-toc ul { list-style: none; padding: 0; margin: 0; }
 .legal-toc a { display: inline-block; padding: 4px 0; }
-.todo { background: #FFE45C; color: #111; padding: 0 4px; }
 @media (max-width: 768px) { .legal { padding-top: 100px; } .legal-body h1 { font-size: 34px; } }
 
 /* Футер: юридичні посилання */

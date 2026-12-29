@@ -18,7 +18,6 @@
     ctas.forEach(function (a) {
       a.href = CONFIG.fallbackUrl;
       a.textContent = 'Написати авторці';
-      a.setAttribute('data-umami-event', 'nabir-expired-contact');
       var note = a.parentNode.querySelector('.micro');
       if (note) note.textContent = 'Пропозиція завершилась';
     });
@@ -54,7 +53,6 @@
     chip.id = 'goal-tab-' + i;
     chip.textContent = goal.querySelector('strong').textContent.replace(/\.$/, '');
     chip.setAttribute('aria-controls', 'goal-panel-' + i);
-    chip.setAttribute('data-umami-event', 'nabir-goal-' + goal.getAttribute('data-slug'));
     goal.id = 'goal-panel-' + i;
     chip.addEventListener('click', function () {
       select(mq.matches && current === i ? -1 : i);

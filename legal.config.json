@@ -10,18 +10,16 @@
     "taxOffice": "ГУ ДПС у Житомирській області, Житомирська ДПІ",
     "publicName": "Наталія Вессьєр",
     "publicNameConfirmed": false,
-    "address": null,
-    "vatPayer": null,
+    "address": "м. Житомир, м-н Короленка, 4, кв. 34",
+    "vatPayer": false,
     "iban": null,
     "bank": null
   },
   "contacts": {
     "email": "natavaissiere@gmail.com",
-    "telegram": "@nataliiamykhailova",
-    "telegramUrl": "https://t.me/nataliiamykhailova",
     "phone": null,
     "hours": "з 10:00 до 18:00 за київським часом",
-    "hoursDays": null,
+    "hoursDays": "з понеділка по п'ятницю",
     "responseTerm": "не встановлюється"
   },
   "product": {
@@ -36,8 +34,8 @@
     "format": "цифровий контент, усі матеріали в записі та в електронному вигляді",
     "delivery": "доступ до закритого Telegram-каналу (або чату) з матеріалами",
     "deliveryTiming": "доступ відкривається одразу після оплати",
-    "ifNoAccess": "написати у Telegram @nataliiamykhailova",
-    "accessTerm": null,
+    "ifNoAccess": "написати Продавцеві в Telegram",
+    "accessTerm": "безстроково",
     "price": "999 грн",
     "currency": "UAH",
     "priceValidUntil": "2027-01-15T23:59:59 Europe/Kyiv"
@@ -49,22 +47,20 @@
   "payments": {
     "provider": "WayForPay",
     "payUrl": "https://secure.wayforpay.com/button/be7a8cfb91c5a",
-    "dataReceivedFromPayment": null
+    "dataReceivedFromPayment": ["дата платежу", "метод оплати", "комісія", "номер замовлення", "сума авторизації", "банк", "опис платежу", "телефон", "email"]
   },
   "analytics": {
-    "tool": "Umami",
-    "hosting": null,
-    "usesCookies": null
+    "tool": null
   },
   "privacy": {
     "retention": null
   },
   "site": {
-    "domain": null,
+    "domain": "newyearset.netlify.app",
     "language": "uk",
     "gdprSection": false,
     "adultsOnly": null,
-    "effectiveDate": null,
+    "effectiveDate": "2026-12-29",
     "version": "1.0"
   }
 }

@@ -1,8 +1,7 @@
-// Збірка лендингу без залежностей (Node 18+): src/ + site.config.json -> site/
-//   node scripts/build.mjs [--prod] [--theme=graphite|emerald|navy]  -> site/ (публікація: падає без юридичних даних)
-//   node scripts/build.mjs --all             -> previews/<тема>/ (чорнетка, noindex, відкривається з диска)
-//   node scripts/build.mjs --dev [--theme=…] -> previews/dev/   (чорнетка як на сервері, для перевірок)
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Збірка лендингу без залежностей (Node 18+): src/ + static/ + конфіги -> site/
+//   node scripts/build.mjs                        -> site/ з noindex; незаповнені поля видно жовтим
+//   node scripts/build.mjs --strict | STRICT_LEGAL=1 -> site/ для запуску: індексація; падає без юридичних даних
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { escapeHtml, legalErrors, LEGAL_PAGES, missingFields, renderMarkdown, softMissingFields } from './legal.mjs';
@@ -10,8 +9,6 @@ import { escapeHtml, legalErrors, LEGAL_PAGES, missingFields, renderMarkdown, so
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 const write = (path, text) => writeFileSync(join(ROOT, path), text);
-const copy = (from, to) => copyFileSync(join(ROOT, from), join(ROOT, to));
-const THEMES = ['graphite', 'emerald', 'navy'];
 const SNOW_MODES = ['interactive', 'fall', 'off'];
 
 function fail(message) {
@@ -27,7 +24,7 @@ function loadConfig() {
     fail(`site.config.json не читається: ${error.message}`);
   }
   const get = (path) => path.split('.').reduce((node, key) => node?.[key], config);
-  const text = ['author', 'currency.code', 'currency.label', 'deadline.local', 'deadline.timeZone', 'FALLBACK_URL'];
+  const text = ['author', 'currency.code', 'currency.label', 'deadline.local', 'deadline.timeZone', 'telegram'];
   const amounts = ['prices.old', 'prices.new', 'prices.products.marathon', 'prices.products.practicum', 'prices.products.pdf'];
   for (const path of text) {
     if (typeof get(path) !== 'string' || !get(path).trim()) fail(`у конфігу немає поля "${path}"`);
@@ -35,8 +32,7 @@ function loadConfig() {
   for (const path of amounts) {
     if (!(Number.isFinite(get(path)) && get(path) > 0)) fail(`у конфігу поле "${path}" відсутнє або не є додатним числом`);
   }
-  if (!config.FALLBACK_URL.startsWith('https://')) fail(`посилання має починатися з https://: ${config.FALLBACK_URL}`);
-  if (!THEMES.includes(config.theme)) fail(`поле "theme" має бути одним із: ${THEMES.join(', ')}`);
+  if (!/^@[A-Za-z0-9_]{5,32}$/.test(config.telegram)) fail(`поле "telegram" має бути ніком на зразок @name: ${config.telegram}`);
   if (!SNOW_MODES.includes(config.snow)) fail(`поле "snow" має бути одним із: ${SNOW_MODES.join(', ')}`);
   const isTones = Array.isArray(config.tones) && config.tones.length === 11 && config.tones.every((tone) => tone === 'dark' || tone === 'light');
   if (!isTones) fail('поле "tones" має бути списком з 11 значень "dark" або "light" (по одному на блок сторінки)');
@@ -46,7 +42,8 @@ function loadConfig() {
     fail(`сума цін продуктів (${sum / 100}) не дорівнює старій ціні (${config.prices.old})`);
   }
   if (config.prices.new >= config.prices.old) fail('нова ціна має бути меншою за стару');
-  return config;
+  // Нік задано лише в "telegram"; посилання виводиться з нього
+  return { ...config, telegramUrl: `https://t.me/${config.telegram.slice(1)}` };
 }
 
 // "2027-01-15T23:59:59" у вказаному поясі -> той самий час зі зсувом (+02:00)
@@ -88,13 +85,6 @@ function render(template, tokens) {
   });
 }
 
-function umamiTag() {
-  const id = process.env.UMAMI_WEBSITE_ID;
-  if (!id) return '';
-  if (!/^[0-9a-f-]{36}$/i.test(id)) fail('UMAMI_WEBSITE_ID має бути у форматі UUID');
-  return `\n  <script defer src="https://cloud.umami.is/script.js" data-website-id="${id}"></script>`;
-}
-
 function loadLegal(site) {
   let legal;
   try {
@@ -102,6 +92,7 @@ function loadLegal(site) {
   } catch (error) {
     fail(`legal.config.json не читається: ${error.message}`);
   }
+  legal.contacts = { ...legal.contacts, telegram: site.telegram, telegramUrl: site.telegramUrl };
   const errors = legalErrors(legal, site);
   if (errors.length) fail(errors.join('\n  '));
   return legal;
@@ -132,17 +123,17 @@ if (description.length > 155) console.warn(`Увага: description довший
 
 const home = `${url}/`;
 const authorId = `${home}#author`;
-const buildJsonLd = (theme) => ({
+const buildJsonLd = () => ({
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Person', '@id': authorId, name: author, url: home, sameAs: [config.FALLBACK_URL] },
+    { '@type': 'Person', '@id': authorId, name: author, url: home, sameAs: [config.telegramUrl] },
     { '@type': 'WebSite', '@id': `${home}#website`, name: author, url: home, inLanguage: 'uk', publisher: { '@id': authorId } },
     {
       '@type': 'Product',
       '@id': `${home}#product`,
       name,
       description: 'Марафон «4 кроки до своєї мети», практикум «Зціли свою родову енергію», PDF-практикум «Сила присвяти» та медитація «Зустріч із душею» в подарунок.',
-      image: `${url}/assets/img/og-image-${theme}.jpg`,
+      image: `${url}/assets/img/og-image-navy.jpg`,
       brand: { '@type': 'Brand', name: author },
       offers: {
         '@type': 'Offer',
@@ -166,49 +157,18 @@ function webpSize(path) {
   fail(`не вдалося визначити розмір: ${path}`);
 }
 
-// Внутрішні посилання: на сервері від кореня, у previews відносні (відкриваються з диска)
-function linker(isPreview, depth) {
-  const up = depth ? '../' : './';
-  return (path) => (isPreview ? `${up}${path.slice(1)}index.html` : path);
-}
+function pageTokens() {
+  const themeCss = read('src/theme.css');
+  const themeColor = themeCss.match(/--hero-bg:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? fail('у src/theme.css немає --hero-bg');
+  const [heroDW, heroDH] = webpSize('static/assets/img/navy-hero-bg-d.webp');
+  const [heroMW, heroMH] = webpSize('static/assets/img/navy-hero-bg-m.webp');
 
-function pageTokens(theme, { isPreview, isDraft, depth = 0 }) {
-  const base = isPreview ? (depth ? '../' : './') : '/';
-  const link = linker(isPreview, depth);
-  const themeCss = read(`src/themes/${theme}/theme.css`);
-  const background = themeCss.match(/--bg:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? fail(`у темі ${theme} немає --bg`);
-  const styles = read('src/styles.css').replaceAll('url(/assets/', `url(${base}assets/`);
-  const sizes = {};
-  // Тема може мати власне декоративне тло hero: <тема>-hero-bg-d/m.webp
-  const heroFile = existsSync(join(ROOT, `site/assets/img/${theme}-hero-bg-d.webp`)) ? 'hero-bg' : 'hero';
-  const heroColor = themeCss.match(/--hero-bg:\s*(#[0-9a-fA-F]{6})/)?.[1];
-  for (const part of ['hero', 'final']) {
-    for (const device of ['d', 'm']) {
-      const [width, height] = webpSize(`site/assets/img/${theme}-${part === 'hero' ? heroFile : part}-${device}.webp`);
-      const name = `${part.toUpperCase()}_${device.toUpperCase()}`;
-      sizes[`${name}W`] = String(width);
-      sizes[`${name}H`] = String(height);
-    }
-  }
-  // Попереднє завантаження шрифтів з crossorigin не працює для file://
-  const fontPreload = isPreview ? '' : ['inter-normal-300', 'cormorant-normal-400'].map((font) => (
-    `  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/${font}-cyrillic.woff2">\n`
-  )).join('');
-
-  // Тони блоків діють лише в темі, що має світлі токени; світлий фінальний блок обходиться без фото-тла
-  const isFinalLight = themeCss.includes('[data-tone="light"]') && config.tones[9] === 'light';
+  // Тони блоків; снігова шапка не лягає на кремове фото, що зливається зі світлим блоком
   const tones = Object.fromEntries(config.tones.map((tone, i) => [`TONE_${i + 1}`, tone]));
-
-  // Снігова шапка не лягає на кремове фото, що зливається зі світлим блоком
-  const hasLight = themeCss.includes('[data-tone="light"]');
-  const caps = Object.fromEntries(config.tones.map((tone, i) => [`CAP_${i + 1}`, hasLight && tone === 'light' ? '' : ' data-snow']));
+  const caps = Object.fromEntries(config.tones.map((tone, i) => [`CAP_${i + 1}`, tone === 'light' ? '' : ' data-snow']));
 
   const { seller, contacts } = legal;
   const shared = {
-    LINK_OFERTA: link('/oferta/'),
-    LINK_PRIVACY: link('/konfidentsiynist/'),
-    LINK_REFUND: link('/povernennia/'),
-    LINK_CONTACTS: link('/kontakty/'),
     SELLER_NAME: escapeHtml(seller.fullName),
     SELLER_RNOKPP: seller.showRnokpp ? escapeHtml(` · РНОКПП ${seller.rnokpp}`) : '',
     TELEGRAM: escapeHtml(contacts.telegram),
@@ -221,23 +181,18 @@ function pageTokens(theme, { isPreview, isDraft, depth = 0 }) {
 
   return {
     ...shared,
+    ...caps,
+    ...tones,
     FOOTER: render(read('src/footer.html'), shared).trimEnd(),
     // Без посилання на оплату вікно згоди не потрібне: кнопки ведуть у Telegram
     CONSENT: payUrl ? render(read('src/consent.html'), shared) : '',
-    ...caps,
-    ...tones,
-    FINAL_CLASS: isFinalLight ? '' : ' has-bg',
-    FINAL_BG: isFinalLight ? '' : render(read('src/final-bg.html'), { ...sizes, BASE: base, THEME: theme }),
-    ...sizes,
-    THEME: theme,
-    THEME_COLOR: heroColor ?? background,
-    HERO_FILE: heroFile,
-    BASE: base,
-    HOME: isPreview ? `${base}index.html` : '/',
-    ROBOTS: isPreview ? 'noindex, nofollow' : 'index, follow',
-    ROBOTS_404: isPreview ? 'noindex, nofollow' : 'noindex',
-    CANONICAL: isPreview ? '' : `  <link rel="canonical" href="${escapeHtml(url)}/">\n`,
-    FONT_PRELOAD: fontPreload,
+    HERO_DW: String(heroDW),
+    HERO_DH: String(heroDH),
+    HERO_MW: String(heroMW),
+    HERO_MH: String(heroMH),
+    THEME_COLOR: themeColor,
+    ROBOTS: isStrict ? 'index, follow' : 'noindex, nofollow',
+    ROBOTS_404: isStrict ? 'noindex' : 'noindex, nofollow',
     SITE_URL: escapeHtml(url),
     HTML_CLASS: isExpired ? ' class="is-expired"' : '',
     TITLE: escapeHtml(name),
@@ -250,111 +205,71 @@ function pageTokens(theme, { isPreview, isDraft, depth = 0 }) {
     SUM_LINE: escapeHtml(`${[marathon, practicum, pdf].map(amount).join(' + ')} = ${money(prices.old)}`),
     DISCOUNT: String(Math.round((1 - prices.new / prices.old) * 100)),
     DEADLINE_DATE: escapeHtml(deadlineDate),
-    PAY_HREF: escapeHtml(payUrl || config.FALLBACK_URL),
-    FALLBACK_URL: escapeHtml(config.FALLBACK_URL),
-    CONFIG_JSON: safeJson({ payUrl: payUrl || config.FALLBACK_URL, gate: Boolean(payUrl), fallbackUrl: config.FALLBACK_URL, deadline, snow: config.snow }),
-    UMAMI: isDraft ? '' : umamiTag(),
-    JSON_LD: safeJson(buildJsonLd(theme)),
-    STYLES: themeCss + styles + read('src/legal.css'),
+    PAY_HREF: escapeHtml(payUrl || config.telegramUrl),
+    FALLBACK_URL: escapeHtml(config.telegramUrl),
+    CONFIG_JSON: safeJson({ payUrl: payUrl || config.telegramUrl, gate: Boolean(payUrl), fallbackUrl: config.telegramUrl, deadline, snow: config.snow }),
+    JSON_LD: safeJson(buildJsonLd()),
+    STYLES: themeCss + read('src/styles.css') + read('src/legal.css'),
     SCRIPT: read('src/main.js') + (payUrl ? read('src/consent.js') : ''),
     SNOW: read('src/snow.js'),
   };
 }
 
-function writePages(dir, theme, options) {
-  const tokens = pageTokens(theme, options);
-  mkdirSync(join(ROOT, dir, 'assets/img'), { recursive: true });
-  write(`${dir}/index.html`, render(read('src/index.html'), tokens));
-  write(`${dir}/404.html`, render(read('src/404.html'), tokens));
-  for (const page of LEGAL_PAGES) writeLegalPage(dir, theme, page, options);
-  for (const file of ['favicon.ico', 'favicon.png', 'apple-touch-icon.png']) copy(`src/themes/${theme}/${file}`, `${dir}/${file}`);
-  copy(`src/themes/${theme}/og-image.jpg`, `${dir}/assets/img/og-image-${theme}.jpg`);
+function writePages(tokens) {
+  cpSync(join(ROOT, 'static'), join(ROOT, OUT), { recursive: true, filter: (path) => !path.endsWith('.DS_Store') });
+  write(`${OUT}/index.html`, render(read('src/index.html'), tokens));
+  write(`${OUT}/404.html`, render(read('src/404.html'), tokens));
+  for (const page of LEGAL_PAGES) writeLegalPage(tokens, page);
 }
 
-function legalContent(page, tokens, { isDraft, link }) {
+function legalContent(page, tokens) {
   if (page.slug === 'oplata') return render(read('src/oplata.html'), tokens).trimEnd();
-  const { html, toc } = renderMarkdown(read(`legal/${page.slug}.uk.md`), legal, { isDraft, link });
+  const { html, toc } = renderMarkdown(read(`legal/${page.slug}.uk.md`), legal, { isDraft: !isStrict });
   if (!page.hasToc) return html.join('\n');
   const [title, version, ...rest] = html;
   return [title, version, `<nav class="legal-toc" aria-label="Зміст"><ul>${toc}</ul></nav>`, ...rest].join('\n');
 }
 
-function writeLegalPage(dir, theme, page, { isPreview, isDraft }) {
-  const tokens = pageTokens(theme, { isPreview, isDraft, depth: 1 });
+function writeLegalPage(tokens, page) {
   const pageUrl = `${escapeHtml(url)}/${page.slug}/`;
-  const robots = isPreview || page.isHidden ? 'noindex, nofollow' : 'index, follow';
-  mkdirSync(join(ROOT, dir, page.slug), { recursive: true });
-  write(`${dir}/${page.slug}/index.html`, render(read('src/legal.html'), {
+  mkdirSync(join(ROOT, OUT, page.slug), { recursive: true });
+  write(`${OUT}/${page.slug}/index.html`, render(read('src/legal.html'), {
     ...tokens,
     PAGE_TITLE: escapeHtml(`${page.title} | ${author}`),
     PAGE_DESCRIPTION: escapeHtml(page.description),
-    PAGE_ROBOTS: robots,
+    PAGE_ROBOTS: !isStrict || page.isHidden ? 'noindex, nofollow' : 'index, follow',
     PAGE_URL: pageUrl,
-    PAGE_CANONICAL: isPreview ? '' : `  <link rel="canonical" href="${pageUrl}">\n`,
-    CONTENT: legalContent(page, tokens, { isDraft, link: linker(isPreview, 1) }),
+    CONTENT: legalContent(page, tokens),
     // Вікно згоди потрібне лише там, де є кнопка оплати
     CONSENT: page.slug === 'oplata' && payUrl ? `${tokens.CONSENT}<script>\n${read('src/consent.js')}</script>\n` : '',
   }));
 }
 
-// Шрифти й картинки, потрібні саме цій темі
-function copyAssets(dir, theme) {
-  const others = THEMES.filter((other) => other !== theme);
-  for (const folder of ['fonts', 'img']) {
-    mkdirSync(join(ROOT, dir, 'assets', folder), { recursive: true });
-    for (const file of readdirSync(join(ROOT, 'site/assets', folder))) {
-      if (file.startsWith('.') || file.startsWith('og-image') || others.some((other) => file.startsWith(`${other}-`))) continue;
-      copy(`site/assets/${folder}/${file}`, `${dir}/assets/${folder}/${file}`);
-    }
-  }
-}
-
 const args = process.argv.slice(2);
-const unknown = args.find((arg) => !['--all', '--dev', '--prod'].includes(arg) && !arg.startsWith('--theme='));
+const unknown = args.find((arg) => arg !== '--strict');
 if (unknown) fail(`невідомий ключ ${unknown}`);
-const isDev = args.includes('--dev');
-const isAll = args.includes('--all');
-if (args.includes('--prod') && (isDev || isAll)) fail('--prod не поєднується з --dev чи --all');
-
+const isStrict = args.includes('--strict') || process.env.STRICT_LEGAL === '1';
+const OUT = 'site';
 const missing = missingFields(legal);
-function warnDraft() {
-  if (missing.length) console.warn(`Увага, чорнетка: не заповнено в legal.config.json (потрібно для публікації):\n  ${missing.join('\n  ')}`);
-  const soft = softMissingFields(legal);
-  if (soft.length) console.warn(`Увага: також не вирішено: ${soft.join(', ')}`);
-  if (!payUrl) console.warn('Увага: payments.payUrl порожній, кнопки ведуть на FALLBACK_URL, вікно згоди не відкривається');
-}
-if (isAll) {
-  for (const theme of THEMES) {
-    copyAssets(`previews/${theme}`, theme);
-    writePages(`previews/${theme}`, theme, { isPreview: true, isDraft: true });
-    console.log(`Готово: previews/${theme}/index.html`);
-  }
-  warnDraft();
-  process.exit(0);
-}
-const theme = args.find((arg) => arg.startsWith('--theme='))?.slice('--theme='.length) ?? config.theme;
-if (!THEMES.includes(theme)) fail(`невідома тема: ${theme}`);
 
 const today = new Date().toISOString().slice(0, 10);
 const offerLine = isExpired
   ? `Пропозиція завершилась ${deadlineDate}.`
   : `Ціна набору: ${money(prices.new)} замість ${money(prices.old)}, до ${deadlineDate} включно (за Києвом).`;
 
-if (!isDev && missing.length) {
-  fail(`для публікації заповніть у legal.config.json:\n  ${missing.join('\n  ')}\n  (чорнетка: --dev або --all)`);
+if (isStrict && missing.length) {
+  fail(`для публікації заповніть у legal.config.json:\n  ${missing.join('\n  ')}`);
 }
-const out = isDev ? 'previews/dev' : 'site';
-if (isDev) copyAssets(out, theme);
-if (!isDev && new URL(url).hostname !== legal.site.domain) console.warn(`Увага: SITE_URL (${url}) не збігається з site.domain (${legal.site.domain})`);
-writePages(out, theme, { isPreview: false, isDraft: isDev });
-write(`${out}/robots.txt`, `User-agent: *\nAllow: /\n\nSitemap: ${url}/sitemap.xml\n`);
-write(`${out}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
+if (isStrict && new URL(url).hostname !== legal.site.domain) console.warn(`Увага: SITE_URL (${url}) не збігається з site.domain (${legal.site.domain})`);
+writePages(pageTokens());
+write(`${OUT}/robots.txt`, `User-agent: *\nAllow: /\n\nSitemap: ${url}/sitemap.xml\n`);
+write(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${['', ...LEGAL_PAGES.filter((page) => !page.isHidden).map((page) => `${page.slug}/`)]
   .map((path) => `  <url><loc>${escapeHtml(home + path)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 </urlset>
 `);
-write(`${out}/llms.txt`, `# ${name}
+write(`${OUT}/llms.txt`, `# ${name}
 
 > Набір записаних матеріалів від авторки: ${author}. Мова: українська.
 
@@ -372,8 +287,14 @@ ${offerLine}
 
 ## Посилання
 - [Сторінка набору](${home})
-- [Telegram авторки](${config.FALLBACK_URL})
+- [Telegram авторки](${config.telegramUrl})
 `);
 
-console.log(`Готово (${theme}): ${url} · ${money(prices.new)} · до ${deadline}${isExpired ? ' · ЗАВЕРШЕНО' : ''}`);
-if (isDev) warnDraft();
+console.log(`Готово: ${url} · ${money(prices.new)} · до ${deadline}${isExpired ? ' · ЗАВЕРШЕНО' : ''}`);
+if (!isStrict) {
+  console.warn('Увага: нестрога збірка, сторінки мають noindex');
+  if (missing.length) console.warn(`Не заповнено в legal.config.json:\n  ${missing.join('\n  ')}`);
+  const soft = softMissingFields(legal);
+  if (soft.length) console.warn(`Також не вирішено: ${soft.join(', ')}`);
+  if (!payUrl) console.warn('payments.payUrl порожній: кнопки ведуть у Telegram, вікно згоди не відкривається');
+}

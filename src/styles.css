@@ -76,7 +76,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .has-bg .price s { color: var(--text-2); }
 
 /* Рамки фото */
-figure img, .has-bg figure img { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+figure img { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 
 /* Hero: одна колонка, висоту задає вміст */
 .hero { display: flex; flex-direction: column; justify-content: center; min-height: 640px; padding: 137px 0 56px; }

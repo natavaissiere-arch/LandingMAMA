@@ -19,13 +19,12 @@
     box.removeAttribute('aria-invalid');
   }
 
-  /* window у фазі захоплення: спрацьовує раніше за Umami, який інакше сам перейшов би за href */
+  /* window у фазі захоплення: спрацьовує раніше за будь-який інший обробник кліку */
   function intercept(event) {
     var link = event.target.closest && event.target.closest('[data-cta]');
     if (!link || isExpired() || (event.type === 'auxclick' && event.button !== 1)) return;
     event.preventDefault();
     event.stopPropagation();
-    if (window.umami) window.umami.track(link.getAttribute('data-umami-event'));
     opener = link;
     box.checked = false;
     clearError();

@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Сторінку не знайдено — Наталія Вессьєр</title>
+  <meta name="description" content="Такої сторінки немає. Поверніться на головну сторінку набору.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#01091C">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -25,7 +26,7 @@
   --snow: #F1F3F7;
 }
 
-/* Світлі блоки: лише в темі navy */
+/* Світлі блоки */
 :root {
   --price-sale-on-light: #A82E28;
   --snow-on-light: #9FB0C8;
@@ -79,14 +80,14 @@
 }
 
 /* Hero navy вміщується в перший екран: менші розміри, без списку продуктів і без min-height */
-html .hero { min-height: 0; padding: 105px 0 32px; }
+html .hero { min-height: 0; padding: 93px 0 32px; }
 html .hero .hero-col { gap: 18px; }
 html .hero .kml-h1 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.1; max-width: 7.6em; }
 html .hero .hero-sub { font-size: clamp(1.05rem, 1rem + 0.2vw, 1.15rem); line-height: 1.5; }
 html .hero .includes { display: none; }
 html .hero .price-box { padding: 12px 20px; margin-top: 6px; } /* 24px над плашкою для сугроба */
 @media (max-width: 768px) {
-  html .hero { padding-top: 85px; }
+  html .hero { padding-top: 77px; }
   html .hero .hero-col { gap: 16px; }
   html .hero .price-box { padding: 10px 16px; }
   html .hero .price s { font-size: 20px; }
@@ -171,7 +172,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-v
 .has-bg .price s { color: var(--text-2); }
 
 /* Рамки фото */
-figure img, .has-bg figure img { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+figure img { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 
 /* Hero: одна колонка, висоту задає вміст */
 .hero { display: flex; flex-direction: column; justify-content: center; min-height: 640px; padding: 137px 0 56px; }
@@ -350,6 +351,45 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .fade-in { opacity: 1 !important; transform: none !important; }
 }
+/* Рядок згоди під основними кнопками */
+.consent-line { font-size: 12px; line-height: 1.6; color: var(--muted); margin: 8px 0 0; max-width: 52ch; }
+.has-bg .consent-line { color: var(--text-2); }
+.consent-line a { color: inherit; text-underline-offset: 2px; }
+
+/* Вікно згоди */
+.consent { width: min(560px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow-y: auto; padding: 32px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text-2); text-align: left; }
+.consent::backdrop { background: rgba(0, 0, 0, 0.72); }
+.consent a { color: var(--text); }
+.consent-check { display: grid; grid-template-columns: auto 1fr; gap: 14px; cursor: pointer; font-size: 15px; line-height: 1.6; }
+.consent-check input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+.consent input:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.consent-error { min-height: 1.65em; margin: 12px 0; font-size: 14px; color: var(--price-sale); }
+.consent-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.consent-actions button { font-family: inherit; cursor: pointer; }
+.consent-cancel { font-size: 14px; padding: 14px 24px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--text); }
+.consent-cancel:hover { border-color: var(--accent); }
+@media (max-width: 560px) {
+  .consent { padding: 24px 20px; }
+  .consent-actions button { flex: 1 1 100%; }
+}
+
+/* Юридичні сторінки */
+.legal { padding-top: 128px; padding-bottom: 80px; overflow-wrap: break-word; }
+.legal-body { max-width: 70ch; }
+.legal-body h1 { margin-bottom: 24px; }
+.legal-body h2 { font-weight: 500; font-size: 28px; line-height: 1.3; color: var(--text); margin: 48px 0 16px; }
+.legal-body ul { padding-left: 22px; margin: 0 0 18px; }
+.legal-body li { margin-bottom: 6px; }
+.legal-body a, .legal-toc a { color: var(--text); text-underline-offset: 3px; }
+.legal-body a.kml-btn-main { color: var(--on-accent); text-decoration: none; }
+.legal-toc { margin: 32px 0; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.legal-toc ul { list-style: none; padding: 0; margin: 0; }
+.legal-toc a { display: inline-block; padding: 4px 0; }
+@media (max-width: 768px) { .legal { padding-top: 100px; } .legal-body h1 { font-size: 34px; } }
+
+/* Футер: юридичні посилання */
+.footer-legal, .footer-contacts { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.footer-legal { margin-bottom: 16px; }
 
 .lost { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
 .lost img { width: 146px; height: auto; border-radius: 0; margin-bottom: 24px; }
@@ -362,5 +402,21 @@ html:not(.is-expired) [data-expired] { display: none !important; }
   <h1 class="kml-h2">Сторінку не знайдено</h1>
   <p><a class="kml-btn-main" href="/">На головну</a></p>
 </main>
+<footer class="footer">
+  <div class="kml-container">
+    <nav class="footer-legal" aria-label="Юридична інформація">
+      <a href="/oferta/">Публічна оферта</a>
+      <a href="/konfidentsiynist/">Політика конфіденційності</a>
+      <a href="/povernennia/">Умови повернення</a>
+      <a href="/kontakty/">Контакти</a>
+    </nav>
+    <p>ФОП Михайлова Наталія Олексіївна · РНОКПП 2783206382</p>
+    <p class="footer-contacts"><a href="https://t.me/nataliiamykhailova" target="_blank" rel="noopener noreferrer">Telegram @nataliiamykhailova</a> <a href="mailto:natavaissiere@gmail.com">natavaissiere@gmail.com</a></p>
+    <div class="footer-row">
+      <p>© 2026 Наталія Вессьєр</p>
+    </div>
+    <p>Марафон не замінює лікування та допомогу фахівця.</p>
+  </div>
+</footer>
 </body>
 </html>

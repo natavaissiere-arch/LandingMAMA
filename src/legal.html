@@ -7,25 +7,26 @@
   <meta name="description" content="{{PAGE_DESCRIPTION}}">
   <meta name="robots" content="{{PAGE_ROBOTS}}">
   <meta name="theme-color" content="{{THEME_COLOR}}">
-{{PAGE_CANONICAL}}  <meta property="og:type" content="website">
+  <link rel="canonical" href="{{PAGE_URL}}">
+  <meta property="og:type" content="website">
   <meta property="og:locale" content="uk_UA">
   <meta property="og:site_name" content="{{AUTHOR}}">
   <meta property="og:title" content="{{PAGE_TITLE}}">
   <meta property="og:description" content="{{PAGE_DESCRIPTION}}">
   <meta property="og:url" content="{{PAGE_URL}}">
-  <meta property="og:image" content="{{SITE_URL}}/assets/img/og-image-{{THEME}}.jpg">
-  <link rel="icon" href="{{BASE}}favicon.ico" sizes="32x32">
-  <link rel="icon" type="image/png" href="{{BASE}}favicon.png">
-  <link rel="apple-touch-icon" href="{{BASE}}apple-touch-icon.png">
-  <script>var CONFIG = {{CONFIG_JSON}};</script>{{UMAMI}}
+  <meta property="og:image" content="{{SITE_URL}}/assets/img/og-image-navy.jpg">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <script>var CONFIG = {{CONFIG_JSON}};</script>
 <style>
 {{STYLES}}</style>
 </head>
 <body>
 <header class="header">
   <div class="kml-container">
-    <a class="brand" href="{{HOME}}" data-umami-event="nabir-home-logo">
-      <img src="{{BASE}}assets/img/logo.webp" width="146" height="112" alt="Логотип">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo.webp" width="146" height="112" alt="Логотип">
       <span><span class="brand-role">Кармолог · Регресолог</span><span class="brand-name">{{AUTHOR}}</span></span>
     </a>
   </div>

@@ -15,5 +15,5 @@
 Ціна набору: 999 грн замість 3900 грн, до 15 січня включно (за Києвом).
 
 ## Посилання
-- [Сторінка набору](http://localhost:8080/)
-- [Telegram авторки](https://t.me/natavaissier)
+- [Сторінка набору](https://newyearset.netlify.app/)
+- [Telegram авторки](https://t.me/nataliiamykhailova)
